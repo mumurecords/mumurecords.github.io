@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUMU RECORDS</title>
+  <meta name="description" content="MUMU LYST — 공부 플리 채널의 집중 도구 모음" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="logo.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #08080E;
+      --surface:   #12121C;
+      --border:    rgba(255,255,255,0.07);
+      --text:      #E8E4DC;
+      --muted:     rgba(232,228,220,0.45);
+      --accent-a:  #C8B8FF;   /* lavender — MUMU STUDY */
+      --accent-b:  #FFD580;   /* amber    — LASER FOCUS */
+      --accent-c:  #88D8B0;   /* mint     — future tool slot */
+      --mono: 'DM Mono', monospace;
+      --sans: 'Noto Sans KR', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── STAR CANVAS ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 0 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      max-width: 720px;
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .logo-mark {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .site-title {
+      font-family: var(--mono);
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .site-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+
+    .site-subtitle {
+      margin-top: 16px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── CHANNEL LINK ── */
+    .channel-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: border-color 0.3s, color 0.3s;
+    }
+
+    .channel-link:hover {
+      border-color: rgba(200,184,255,0.4);
+      color: var(--accent-a);
+    }
+
+    .channel-link svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      width: 100%;
+      max-width: 720px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    /* ── TOOL GRID ── */
+    .tools {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    @media (max-width: 540px) {
+      .tools { grid-template-columns: 1fr; }
+
+      header {
+        padding: 44px 0 32px;
+      }
+
+      .site-title {
+        font-size: 36px;
+      }
+
+      .site-logo {
+        width: 36px;
+        height: 36px;
+      }
+
+      .card {
+        padding: 22px 20px 20px;
+      }
+
+      .card-title {
+        font-size: 20px;
+      }
+
+      .card-soon {
+        min-height: 100px;
+      }
+
+      footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+      }
+    }
+
+    /* ── TOOL CARD ── */
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px 24px;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: border-color 0.35s, transform 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      opacity: 0;
+      transition: opacity 0.35s;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Per-card accent glow */
+    .card[data-accent="a"]::before {
+      background: radial-gradient(ellipse at 30% 0%, rgba(200,184,255,0.12) 0%, transparent 70%);
+    }
+    .card[data-accent="a"]:hover {
+      border-color: rgba(200,184,255,0.35);
+    }
+    .card[data-accent="a"]:hover::before { opacity: 1; }
+
+    .card[data-accent="b"]::before {
+      background: radial-gradient(ellipse at 30% 0%, rgba(255,213,128,0.12) 0%, transparent 70%);
+    }
+    .card[data-accent="b"]:hover {
+      border-color: rgba(255,213,128,0.35);
+    }
+    .card[data-accent="b"]:hover::before { opacity: 1; }
+
+    /* ── CARD INNER ── */
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .card[data-accent="a"] .card-tag { color: rgba(200,184,255,0.6); }
+    .card[data-accent="b"] .card-tag { color: rgba(255,213,128,0.6); }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--muted);
+      flex: 1;
+      margin-bottom: 20px;
+    }
+
+    .card-features {
+      list-style: none;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-features li {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .card-features li::before {
+      content: '—';
+      flex-shrink: 0;
+      opacity: 0.4;
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: background 0.2s, border-color 0.2s;
+      align-self: flex-start;
+    }
+
+    .card[data-accent="a"]:hover .card-cta {
+      background: rgba(200,184,255,0.1);
+      border-color: rgba(200,184,255,0.3);
+    }
+
+    .card[data-accent="b"]:hover .card-cta {
+      background: rgba(255,213,128,0.1);
+      border-color: rgba(255,213,128,0.3);
+    }
+
+    .card-cta svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ── COMING SOON CARD ── */
+    .card-soon {
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 180px;
+    }
+
+    .card-soon .soon-icon {
+      width: 32px;
+      height: 32px;
+      border: 1px dashed rgba(255,255,255,0.12);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .card-soon .soon-icon svg {
+      width: 16px; height: 16px;
+      fill: none; stroke: currentColor; stroke-width: 1.5;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .card-soon p {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.15);
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      width: 100%;
+      max-width: 720px;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer p {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    footer a:hover {
+      color: var(--accent-a);
+    }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card::before { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <p class="logo-mark">MUMU LYST</p>
+    <h1 class="site-title">
+      <img class="site-logo" src="logo.png" alt="">
+      MUMU-RECORDS
+    </h1>
+    <p class="site-subtitle" data-i18n="subtitle"></p>
+    <a class="channel-link" href="https://www.youtube.com/@mumu.records" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+      @mumu.records
+    </a>
+  </header>
+
+  <!-- TOOLS -->
+
+  <div class="tools">
+
+    <!-- MUMU STUDY -->
+    <a class="card" href="https://kibeom-key.github.io/mumu-study/" target="_blank" rel="noopener" data-accent="a">
+      <p class="card-tag">TOOL 01 · AI CAM STUDY</p>
+      <h2 class="card-title">MUMU<br>STUDY</h2>
+      <p class="card-desc" data-i18n="studyDesc"></p>
+      <ul class="card-features">
+        <li data-i18n="studyF1"></li>
+        <li data-i18n="studyF2"></li>
+        <li data-i18n="studyF3"></li>
+        <li data-i18n="studyF4"></li>
+      </ul>
+      <span class="card-cta">
+        <span data-i18n="cta"></span>
+        <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </span>
+    </a>
+
+    <!-- LASER FOCUS -->
+    <a class="card" href="https://kibeom-key.github.io/mumu-focus/" target="_blank" rel="noopener" data-accent="b">
+      <p class="card-tag">TOOL 02 · FOCUS TIMER</p>
+      <h2 class="card-title">LASER<br>FOCUS</h2>
+      <p class="card-desc" data-i18n="laserDesc"></p>
+      <ul class="card-features">
+        <li data-i18n="laserF1"></li>
+        <li data-i18n="laserF2"></li>
+        <li data-i18n="laserF3"></li>
+        <li data-i18n="laserF4"></li>
+      </ul>
+      <span class="card-cta">
+        <span data-i18n="cta"></span>
+        <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </span>
+    </a>
+
+    <!--
+    COMING SOON SLOT — 도구 추가 시 주석 해제
+    <div class="card-soon">
+      <div class="soon-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <p>Coming Soon</p>
+    </div>
+
+    COMING SOON SLOT — 도구 추가 시 주석 해제
+    <div class="card-soon">
+      <div class="soon-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <p>Coming Soon</p>
+    </div>
+    -->
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 MUMU LYST · <a href="https://www.youtube.com/@mumu.records" target="_blank" rel="noopener">YouTube</a></p>
+    <p>mumurecords.github.io</p>
+  </footer>
+
+</div>
+
+<script>
+  /* ── I18N ── */
+  const STRINGS = {
+    en: {
+      metaDesc:     "MUMU LYST — Focus tools from a study-with-me channel",
+      subtitle:     "Tools to help you focus on studying or work",
+      studyDesc:    "Your webcam AI detects whether you're at your desk while recording study sessions alongside YouTube playlists.",
+      studyF1:      "100% on-device AI (COCO-SSD)",
+      studyF2:      "Away-from-desk & phone detection",
+      studyF3:      "Cumulative focus time & grade tracking",
+      studyF4:      "Session result card saved as PNG",
+      laserDesc:    "Complete focus on one task. A custom timer to run alongside your YouTube playlist.",
+      laserF1:      "Pomodoro-style custom timer",
+      laserF2:      "Task history & completion tracking",
+      laserF3:      "Background that evolves with session progress",
+      laserF4:      "Browser notifications + end alarm",
+      cta:          "Open",
+    },
+    ko: {
+      metaDesc:     "MUMU LYST — 공부 플리 채널의 집중 도구 모음",
+      subtitle:     "공부/업무에 집중할 수 있는 도구를 만듭니다",
+      studyDesc:    "웹캠 AI가 자리를 지키는지 감지하며, 유튜브 플리와 함께 공부 세션을 기록합니다.",
+      studyF1:      "100% 온디바이스 AI (COCO-SSD)",
+      studyF2:      "자리 이탈 · 폰 사용 감지",
+      studyF3:      "누적 집중 시간 & 등급 기록",
+      studyF4:      "세션 결과 카드 PNG 저장",
+      laserDesc:    "할 일 하나에 완전히 집중. 유튜브 플리와 함께 돌리는 커스텀 타이머입니다.",
+      laserF1:      "포모도로식 커스텀 타이머",
+      laserF2:      "태스크 히스토리 & 완료 추적",
+      laserF3:      "세션 진행에 따라 변하는 배경",
+      laserF4:      "브라우저 알림 + 종료 알람",
+      cta:          "시작하기",
+    },
+    ja: {
+      metaDesc:     "MUMU LYST — 勉強配信チャンネルの集中ツール集",
+      subtitle:     "勉強・仕事に集中できるツールを作っています",
+      studyDesc:    "ウェブカメラAIが席にいるか検知しながら、YouTube再生リストとともに学習セッションを記録します。",
+      studyF1:      "100%オンデバイスAI (COCO-SSD)",
+      studyF2:      "離席・スマホ使用の検知",
+      studyF3:      "累計集中時間とグレードの記録",
+      studyF4:      "セッション結果カードをPNGで保存",
+      laserDesc:    "ひとつのタスクに完全集中。YouTube再生リストと一緒に回すカスタムタイマー。",
+      laserF1:      "ポモドーロ式カスタムタイマー",
+      laserF2:      "タスク履歴と完了トラッキング",
+      laserF3:      "セッション進行に合わせて変わる背景",
+      laserF4:      "ブラウザ通知 + 終了アラーム",
+      cta:          "開く",
+    },
+  };
+
+  function detectLang() {
+    const param = new URLSearchParams(location.search).get('lang');
+    if (param && STRINGS[param]) return param;
+    const nav = (navigator.language || 'en').slice(0, 2);
+    return STRINGS[nav] ? nav : 'en';
+  }
+
+  function applyI18n(lang) {
+    const t = STRINGS[lang];
+    document.documentElement.lang = lang;
+    document.querySelector('meta[name="description"]').setAttribute('content', t.metaDesc);
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.innerHTML = t[el.dataset.i18n];
+    });
+  }
+
+  applyI18n(detectLang());
+
+  /* ── STAR FIELD ── */
+  (function () {
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+
+    let W, H, stars = [];
+    const N = 180;
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function seed() {
+      stars = Array.from({ length: N }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 0.8 + 0.2,
+        speed: Math.random() * 0.12 + 0.03,
+        opacity: Math.random() * 0.5 + 0.1,
+        twinkleOffset: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    let t = 0;
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      t += 0.008;
+      stars.forEach(s => {
+        const pulse = 0.7 + 0.3 * Math.sin(t + s.twinkleOffset);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232,228,220,${s.opacity * pulse})`;
+        ctx.fill();
+        s.y -= s.speed;
+        if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+      });
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    seed();
+    draw();
+    window.addEventListener('resize', () => { resize(); seed(); });
+
+    // respect reduced motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cancelAnimationFrame(draw);
+      canvas.style.display = 'none';
+    }
+  })();
+</script>
+
+</body>
+</html>
